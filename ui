@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قسم الإنتاج - UMQ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: #f5f7fb; color: #1e293b; line-height: 1.6; }
+        .login-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #f0f2f5 0%, #e6e9f0 100%); }
+        .login-card { background: white; width: 100%; max-width: 480px; padding: 40px 32px; border-radius: 32px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+        .login-header { text-align: center; margin-bottom: 32px; }
+        .login-header h1 { font-size: 3rem; font-weight: 800; color: #800000; }
+        .form-group { margin-bottom: 22px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #1e293b; }
+        input, select, textarea { width: 100%; padding: 14px 18px; border: 1.5px solid #e2e8f0; border-radius: 20px; font-size: 1rem; }
+        input:focus, select:focus, textarea:focus { border-color: #800000; outline: none; }
+        .btn { background: #800000; color: white; border: none; padding: 14px 24px; border-radius: 40px; font-weight: 700; font-size: 1.1rem; cursor: pointer; width: 100%; }
+        .btn-outline { background: transparent; color: #800000; border: 1.5px solid #800000; }
+        .btn-sm { padding: 8px 16px; font-size: 0.9rem; width: auto; }
+        .error-msg { color: #d32f2f; margin-top: 12px; }
+        .link { color: #800000; font-weight: 600; text-decoration: none; }
+        .divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; }
+        .line { flex: 1; height: 1px; background: #cbd5e1; }
+        .app-container { max-width: 1440px; margin: 0 auto; padding: 20px; }
+        .app-header { background: #800000; color: white; padding: 22px 28px; border-radius: 28px 28px 0 0; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .app-header h1 { font-size: 2.5rem; font-weight: 800; }
+        .user-badge { display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.1); padding: 8px 20px; border-radius: 60px; }
+        .nav-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 25px; background: white; padding: 15px 20px; border-radius: 24px; box-shadow: 0 4px 8px rgba(0,0,0,0.02); }
+        .nav-item { padding: 10px 22px; background: #f1f5f9; border-radius: 60px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .nav-item i { margin-left: 8px; }
+        .nav-item.active { background: #800000; color: white; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .card { background: white; border-radius: 28px; padding: 28px; margin-bottom: 24px; box-shadow: 0 8px 20px -6px rgba(0,0,0,0.05); border: 1px solid #f1f5f9; }
+        .card-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+        table { width: 100%; border-collapse: collapse; border-radius: 20px; overflow: hidden; margin-top: 15px; }
+        th { background: #800000; color: white; padding: 16px 12px; font-weight: 600; }
+        td { padding: 14px 12px; border-bottom: 1px solid #eef2f6; background: white; }
+        .bg-green { background: #d1fae5 !important; color: #065f46; }
+        .bg-yellow { background: #fef3c7 !important; color: #92400e; }
+        .bg-red { background: #fee2e2 !important; color: #991b1b; }
+        .filter-row { display: flex; gap: 15px; align-items: flex-end; margin-bottom: 25px; flex-wrap: wrap; }
+        .filter-row .form-group { flex: 1 1 180px; margin-bottom: 0; }
+        .manager-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; border-bottom: 2px solid #eef2f6; padding-bottom: 15px; }
+        .manager-tab { padding: 10px 24px; background: #f8fafc; border-radius: 40px; cursor: pointer; font-weight: 600; color: #475569; transition: 0.2s; }
+        .manager-tab.active { background: #800000; color: white; }
+        .delete-btn { color: #b91c1c; cursor: pointer; margin-right: 8px; font-size: 1.2rem; }
+        .delete-btn:hover { color: #7f1d1d; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    </style>
+</head>
+<body>
+
+<!-- شاشة الدخول -->
+<div id="authScreen" class="login-wrapper">
+    <div class="login-card">
+        <div class="login-header">
+            <h1>قسم الإنتاج</h1>
+            <p>نظام إدارة إنتاج البن المختص</p>
+        </div>
+        <div id="loginFormBlock">
+            <div class="form-group"><label>الاختصار</label><input type="text" id="loginShortName" placeholder="أدخل الاختصار"></div>
+            <div class="form-group"><label>كلمة المرور</label><input type="password" id="loginPassword" placeholder="********"></div>
+            <button class="btn" onclick="handleLogin()">دخول</button>
+            <div class="divider"><span class="line"></span><span>أو</span><span class="line"></span></div>
+            <button class="btn-outline btn" onclick="showRegisterForm()">إنشاء حساب جديد</button>
+            <p style="margin-top:20px; text-align:center;"><a href="#" class="link" onclick="showForgotForm()">نسيت كلمة المرور؟</a></p>
+            <div id="loginError" class="error-msg"></div>
+        </div>
+        <div id="registerFormBlock" style="display:none;">
+            <h3>طلب انضمام</h3>
+            <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="regEmail"></div>
+            <div class="form-group"><label>الاسم الثلاثي</label><input id="regFullName"></div>
+            <div class="form-group"><label>رقم الهاتف (يبدأ بـ 05)</label><input id="regPhone"></div>
+            <div class="form-group"><label>اختصار الاسم</label><input id="regShortName"></div>
+            <div class="form-group"><label>الدور الإنتاجي</label><select id="regRole"><option value="roaster">حمّاص</option><option value="evaluator">تقييم</option><option value="packager">تغليف</option><option value="supplier">توريد</option></select></div>
+            <div class="form-group"><label>كلمة المرور (8 أحرف)</label><input type="password" id="regPassword"></div>
+            <button class="btn" onclick="handleRegister()">تقديم الطلب</button>
+            <p><a href="#" class="link" onclick="showLoginForm()">العودة</a></p>
+            <div id="regMessage" class="error-msg"></div>
+        </div>
+        <div id="forgotFormBlock" style="display:none;">
+            <h3>استعادة كلمة المرور</h3>
+            <div class="form-group"><label>الاختصار</label><input id="forgotShortName"></div>
+            <button class="btn" onclick="handleForgot()">تعيين إلى Temp@1234</button>
+            <p><a href="#" class="link" onclick="showLoginForm()">العودة</a></p>
+            <div id="forgotMessage" class="error-msg"></div>
+        </div>
+    </div>
+</div>
+
+<!-- التطبيق الرئيسي -->
+<div id="mainApp" style="display:none;">
+    <div class="app-container">
+        <div class="app-header">
+            <h1>قسم الإنتاج</h1>
+            <div class="user-badge"><i class="fas fa-user-circle"></i> <span id="displayUserName"></span> <button class="btn-outline btn-sm" style="color:white; border-color:white;" onclick="logout()">خروج</button></div>
+        </div>
+        <div class="nav-bar" id="navigationBar"></div>
+        <div id="pageBatches" class="page"></div>
+        <div id="pageReceive" class="page"></div>
+        <div id="pageRoast" class="page"></div>
+        <div id="pageEvaluation" class="page"></div>
+        <div id="pagePackaging" class="page"></div>
+        <div id="pageStickers" class="page"></div>
+        <div id="pageSupply" class="page"></div>
+        <div id="pageProfile" class="page"></div>
+        <div id="pageManager" class="page"></div>
+    </div>
+</div>
+
+<script>
+    // ======================== قاعدة البيانات ========================
+    const STORAGE_KEY = 'UMQ_FINAL_FIXED_LOGS_V2';
+    const DEFAULT_DATA = {
+        users: [
+            { email: 'admin@umq.com', fullName: 'مدير النظام', phone: '0500000000', shortName: 'PC', password: 'SSPPCC@09123', role: 'manager', approved: true },
+            { email: 'joker@umq.com', fullName: 'جوكر', phone: '0501234567', shortName: 'JOK', password: '00000000', role: 'exceptional', approved: true }
+        ],
+        receives: [], inventories: [], roasts: [], packaging: [], stickers: [], supply: []
+    };
+    function getDB() {
+        let data = localStorage.getItem(STORAGE_KEY);
+        if (!data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA)); return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+        let db = JSON.parse(data);
+        const ensureUser = (short, pass, role, fullName, phone, email) => {
+            let user = db.users.find(u => u.shortName === short);
+            if (!user) db.users.push({ email, fullName, phone, shortName: short, password: pass, role, approved: true });
+            else { user.password = pass; user.role = role; user.approved = true; user.fullName = fullName; user.phone = phone; }
+        };
+        ensureUser('PC', 'SSPPCC@09123', 'manager', 'مدير النظام', '0500000000', 'admin@umq.com');
+        ensureUser('JOK', '00000000', 'exceptional', 'جوكر', '0501234567', 'joker@umq.com');
+        saveDB(db); return db;
+    }
+    function saveDB(db) { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+    let currentUser = null;
+
+    // ======================== الجلسة ========================
+    function checkSession() { const s=localStorage.getItem('umq_session'); if(s){ currentUser=JSON.parse(s); showMainInterface(); } else { document.getElementById('authScreen').style.display='flex'; document.getElementById('mainApp').style.display='none'; } }
+    function showLoginForm() { document.getElementById('loginFormBlock').style.display='block'; document.getElementById('registerFormBlock').style.display='none'; document.getElementById('forgotFormBlock').style.display='none'; }
+    function showRegisterForm() { document.getElementById('loginFormBlock').style.display='none'; document.getElementById('registerFormBlock').style.display='block'; document.getElementById('forgotFormBlock').style.display='none'; }
+    function showForgotForm() { document.getElementById('loginFormBlock').style.display='none'; document.getElementById('registerFormBlock').style.display='none'; document.getElementById('forgotFormBlock').style.display='block'; }
+    function handleLogin() {
+        const short = document.getElementById('loginShortName').value.trim().toUpperCase();
+        const pass = document.getElementById('loginPassword').value;
+        const db = getDB(); const user = db.users.find(u => u.shortName.toUpperCase() === short && u.password === pass);
+        if(!user) { document.getElementById('loginError').innerText = 'بيانات غير صحيحة'; return; }
+        if(!user.approved) { document.getElementById('loginError').innerText = 'بانتظار الموافقة'; return; }
+        currentUser = {...user}; delete currentUser.password; localStorage.setItem('umq_session', JSON.stringify(currentUser)); showMainInterface();
+    }
+    function handleRegister() {
+        const email=document.getElementById('regEmail').value.trim(), fullName=document.getElementById('regFullName').value.trim(), phone=document.getElementById('regPhone').value.trim(), shortName=document.getElementById('regShortName').value.trim(), role=document.getElementById('regRole').value, password=document.getElementById('regPassword').value;
+        if(!email||!fullName||!phone||!shortName||password.length<8) { document.getElementById('regMessage').innerText='جميع الحقول مطلوبة وكلمة مرور 8 أحرف'; return; }
+        if(!phone.match(/^05[0-9]{8}$/)) { document.getElementById('regMessage').innerText='رقم الهاتف غير صحيح'; return; }
+        const db=getDB(); if(db.users.find(u=>u.shortName.toUpperCase()===shortName.toUpperCase())) { document.getElementById('regMessage').innerText='الاختصار مستخدم'; return; }
+        db.users.push({email,fullName,phone,shortName,password,role,approved:false}); saveDB(db); document.getElementById('regMessage').style.color='green'; document.getElementById('regMessage').innerText='تم الإرسال'; setTimeout(showLoginForm,2000);
+    }
+    function handleForgot() {
+        const short=document.getElementById('forgotShortName').value.trim().toUpperCase(); const db=getDB(); const user=db.users.find(u=>u.shortName.toUpperCase()===short);
+        if(user) { user.password='Temp@1234'; saveDB(db); document.getElementById('forgotMessage').innerText='تم التعيين إلى Temp@1234'; } else { document.getElementById('forgotMessage').innerText='غير موجود'; }
+    }
+    function logout() { localStorage.removeItem('umq_session'); location.reload(); }
+
+    // ======================== الواجهة الرئيسية ========================
+    function showMainInterface() {
+        document.getElementById('authScreen').style.display='none'; document.getElementById('mainApp').style.display='block';
+        document.getElementById('displayUserName').innerText=currentUser.fullName; buildNavigation();
+        if(currentUser.role==='manager') showPage('manager'); else if(currentUser.role==='roaster') showPage('roast'); else if(currentUser.role==='evaluator') showPage('evaluation'); else if(currentUser.role==='packager') showPage('packaging'); else if(currentUser.role==='supplier') showPage('supply'); else showPage('batches');
+    }
+    function buildNavigation() {
+        const nav=document.getElementById('navigationBar'), role=currentUser.role; let tabs=[];
+        if(!['evaluator'].includes(role)) tabs.push({id:'batches',label:'الباشات',icon:'fa-layer-group'});
+        if(['manager','exceptional','roaster'].includes(role)) tabs.push({id:'receive',label:'استقبال',icon:'fa-truck'});
+        if(['manager','exceptional','roaster'].includes(role)) tabs.push({id:'roast',label:'حمص',icon:'fa-fire'});
+        if(['manager','exceptional','evaluator'].includes(role)) tabs.push({id:'evaluation',label:'تقييم',icon:'fa-star'});
+        if(['manager','exceptional','packager'].includes(role)) tabs.push({id:'packaging',label:'تغليف',icon:'fa-box'});
+        if(['manager','exceptional','packager'].includes(role)) tabs.push({id:'stickers',label:'ستيكرات',icon:'fa-tag'});
+        if(['manager','exceptional','supplier'].includes(role)) tabs.push({id:'supply',label:'توريد',icon:'fa-store'});
+        if(role==='manager') tabs.push({id:'manager',label:'الإدارة',icon:'fa-users-cog'});
+        tabs.push({id:'profile',label:'ملفي',icon:'fa-user-edit'});
+        nav.innerHTML=tabs.map(t=>`<div class="nav-item" onclick="showPage('${t.id}')" id="tab_${t.id}"><i class="fas ${t.icon}"></i> ${t.label}</div>`).join('');
+        loadAllPages(); if(role==='manager') loadManagerPageContent();
+    }
+    function showPage(pageId) {
+        document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active')); document.getElementById('tab_'+pageId)?.classList.add('active');
+        document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page'+pageId.charAt(0).toUpperCase()+pageId.slice(1))?.classList.add('active');
+        if(pageId==='batches') refreshBatches(); if(pageId==='receive') refreshReceiveLog(); if(pageId==='roast') { refreshRoastReport(); refreshRoastLog(); } if(pageId==='evaluation') { refreshEvaluationReport(); refreshEvalLog(); } if(pageId==='packaging') { refreshPackagingReport(); refreshStickersReportForPackager(); } if(pageId==='stickers') refreshStickerLog(); if(pageId==='supply') refreshSupplyLog(); if(pageId==='manager') refreshManagerData(); if(pageId==='profile') loadProfileData();
+    }
+
+    function loadAllPages() { loadReceivePage(); loadRoastPage(); loadEvaluationPage(); loadPackagingPage(); loadStickersPage(); loadSupplyPage(); loadBatchesPage(); loadProfilePage(); }
+
+    // ======================== دوال المراحل ========================
+    function loadReceivePage() {
+        document.getElementById('pageReceive').innerHTML=`<div class="card"><h2 class="card-title"><i class="fas fa-truck"></i> استقبال البن الأخضر</h2>
+            <form onsubmit="submitReceive(event)"><div class="form-group"><label>عدد الخياش</label><input type="number" id="recBags" required></div>
+            <div class="form-group"><label>تاريخ الاستقبال</label><input type="date" id="recDate" required></div>
+            <div class="form-group"><label>ملاحظات</label><textarea id="recNotes"></textarea></div><button class="btn">تسجيل</button></form>
+            <hr><h3>سجل الاستقبال</h3><div id="receiveLogTable"></div>
+            <hr><h3>الجرد الأسبوعي</h3><form onsubmit="submitInventory(event)"><div class="form-group"><label>عدد الخياش</label><input type="number" id="invBags" required></div>
+            <div class="form-group"><label>تاريخ الجرد</label><input type="date" id="invDate" required></div><button class="btn">تسجيل</button></form></div>`;
+        const today=new Date().toISOString().split('T')[0]; document.getElementById('recDate').value=today; document.getElementById('invDate').value=today;
+        refreshReceiveLog();
+    }
+    function submitReceive(e) { e.preventDefault(); const db=getDB(); db.receives.push({id:'rec_'+Date.now(), bags:+document.getElementById('recBags').value, date:document.getElementById('recDate').value, notes:document.getElementById('recNotes').value, user:currentUser.shortName}); saveDB(db); alert('تم'); e.target.reset(); refreshReceiveLog(); }
+    function submitInventory(e) { e.preventDefault(); const db=getDB(); db.inventories.push({id:'inv_'+Date.now(), bags:+document.getElementById('invBags').value, date:document.getElementById('invDate').value, user:currentUser.shortName}); saveDB(db); alert('تم'); e.target.reset(); }
+    function refreshReceiveLog() {
+        const db=getDB(); const receives=db.receives.filter(r=>r.user===currentUser.shortName);
+        let html='<table><tr><th>تاريخ</th><th>عدد الخياش</th><th>ملاحظات</th><th></th></tr>';
+        receives.forEach(r=>{ html+=`<tr><td>${r.date}</td><td>${r.bags}</td><td>${r.notes||''}</td><td><i class="fas fa-trash delete-btn" onclick="deleteReceive('${r.id}')"></i></td></tr>`; });
+        html+='</table>'; document.getElementById('receiveLogTable').innerHTML=html;
+    }
+    function deleteReceive(id) { if(!confirm('حذف هذا الاستقبال؟')) return; const db=getDB(); db.receives=db.receives.filter(r=>r.id!==id); saveDB(db); refreshReceiveLog(); }
+
+    function loadRoastPage() {
+        document.getElementById('pageRoast').innerHTML=`<div class="card"><h2 class="card-title"><i class="fas fa-fire"></i> تسجيل حمصة</h2>
+            <div class="grid-2"><div><h3>معلوماتي</h3><p>${currentUser.fullName}</p></div>
+            <div><form onsubmit="submitRoast(event)"><div class="form-group"><label>رقم PD</label><input id="roastPD" required></div>
+            <div class="form-group"><label>تاريخ الحمص</label><input type="date" id="roastDate" required></div>
+            <div class="form-group"><label>اسم البن</label><input id="roastName" required></div>
+            <div class="form-group"><label>ملاحظات</label><textarea id="roastNotes"></textarea></div>
+            <button class="btn">تسجيل</button></form></div></div>
+            <hr><h3>تقرير إنتاجيتي</h3><div class="filter-row"><div class="form-group"><label>من</label><input type="date" id="roastFrom"></div><div class="form-group"><label>إلى</label><input type="date" id="roastTo"></div><button class="btn" onclick="refreshRoastReport()">عرض</button></div>
+            <div id="roastReportTable"></div></div>`;
+        const today=new Date().toISOString().split('T')[0]; document.getElementById('roastDate').value=today; document.getElementById('roastFrom').value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().split('T')[0]; document.getElementById('roastTo').value=today;
+        refreshRoastLog();
+    }
+    function submitRoast(e) { e.preventDefault(); const db=getDB(); db.roasts.push({id:'R'+Date.now(), pd:document.getElementById('roastPD').value, date:document.getElementById('roastDate').value, name:document.getElementById('roastName').value, notes:document.getElementById('roastNotes').value, user:currentUser.shortName, evaluation:null, evalDate:null, evaluatedBy:null, packaged:false}); saveDB(db); alert('تم'); e.target.reset(); refreshRoastReport(); refreshRoastLog(); }
+    function refreshRoastReport() { const from=document.getElementById('roastFrom').value, to=document.getElementById('roastTo').value; const db=getDB(); const roasts=db.roasts.filter(r=>r.user===currentUser.shortName && r.date>=from && r.date<=to); let html='<table><tr><th>PD</th><th>اسم</th><th>تاريخ</th><th>تقييم</th><th>ملاحظات</th><th></th></tr>'; roasts.forEach(r=>html+=`<tr><td>${r.pd}</td><td>${r.name}</td><td>${r.date}</td><td>${r.evaluation||'—'}</td><td>${r.notes||''}</td><td><i class="fas fa-trash delete-btn" onclick="deleteRoast('${r.id}')"></i></td></tr>`); html+='</table>'; document.getElementById('roastReportTable').innerHTML=html; }
+    function refreshRoastLog() { if(currentUser.role==='roaster') refreshRoastReport(); }
+    function deleteRoast(id) { if(!confirm('حذف الحمصة؟')) return; const db=getDB(); db.roasts=db.roasts.filter(r=>r.id!==id); saveDB(db); refreshRoastReport(); }
+
+    function loadEvaluationPage() {
+        document.getElementById('pageEvaluation').innerHTML=`<div class="card"><h2 class="card-title"><i class="fas fa-star"></i> تقييم حمصة</h2>
+            <form onsubmit="submitEvaluation(event)"><div class="form-group"><label>رقم PD</label><input id="evalPD" required></div>
+            <div class="form-group"><label>اسم البن</label><input id="evalName" required></div>
+            <div class="form-group"><label>تاريخ الحمصة</label><input type="date" id="evalRoastDate" required></div>
+            <div class="form-group"><label>التقييم</label><select id="evalScore">${[50,55,60,65,70,75,80,85,90,95,100].map(s=>`<option>${s}</option>`).join('')}</select></div>
+            <div class="form-group"><label>تاريخ التقييم</label><input type="date" id="evalDateInput" required></div>
+            <div class="form-group"><label>ملاحظات</label><textarea id="evalNotes"></textarea></div>
+            <button class="btn">حفظ</button></form>
+            <hr><h3>تقرير تقييماتي</h3><div class="filter-row"><div class="form-group"><label>من</label><input type="date" id="evalRepFrom"></div><div class="form-group"><label>إلى</label><input type="date" id="evalRepTo"></div><button class="btn" onclick="refreshEvaluationReport()">عرض</button></div>
+            <div id="evalReportTable"></div></div>`;
+        const today=new Date().toISOString().split('T')[0]; document.getElementById('evalRoastDate').value=today; document.getElementById('evalDateInput').value=today; document.getElementById('evalRepFrom').value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().split('T')[0]; document.getElementById('evalRepTo').value=today;
+        refreshEvalLog();
+    }
+    function submitEvaluation(e) { e.preventDefault(); const pd=document.getElementById('evalPD').value, name=document.getElementById('evalName').value, date=document.getElementById('evalRoastDate').value, score=+document.getElementById('evalScore').value, notes=document.getElementById('evalNotes').value, evalDate=document.getElementById('evalDateInput').value; const db=getDB(); let roast=db.roasts.find(r=>r.pd===pd); if(!roast) { roast={id:'R'+Date.now(), pd, date, name, user:'unknown', evaluation:null, packaged:false}; db.roasts.push(roast); } roast.evaluation=score; roast.evalDate=evalDate; roast.evaluatedBy=currentUser.shortName; roast.evalNotes=notes; saveDB(db); alert('تم'); e.target.reset(); refreshEvaluationReport(); refreshEvalLog(); }
+    function refreshEvaluationReport() { const from=document.getElementById('evalRepFrom').value, to=document.getElementById('evalRepTo').value; const db=getDB(); const evals=db.roasts.filter(r=>r.evaluatedBy===currentUser.shortName && r.evalDate>=from && r.evalDate<=to); let html='<table><tr><th>PD</th><th>اسم</th><th>تاريخ تقييم</th><th>نتيجة</th><th>ملاحظات</th><th></th></tr>'; evals.forEach(r=>html+=`<tr><td>${r.pd}</td><td>${r.name}</td><td>${r.evalDate}</td><td>${r.evaluation}</td><td>${r.evalNotes||''}</td><td><i class="fas fa-trash delete-btn" onclick="deleteEvaluation('${r.id}')"></i></td></tr>`); html+='</table>'; document.getElementById('evalReportTable').innerHTML=html; }
+    function refreshEvalLog() { if(currentUser.role==='evaluator') refreshEvaluationReport(); }
+    function deleteEvaluation(roastId) { if(!confirm('حذف التقييم؟')) return; const db=getDB(); const roast=db.roasts.find(r=>r.id===roastId); if(roast) { roast.evaluation=null; roast.evalDate=null; roast.evaluatedBy=null; saveDB(db); refreshEvaluationReport(); } }
+
+    function loadPackagingPage() {
+        document.getElementById('pagePackaging').innerHTML=`<div class="card"><h2 class="card-title"><i class="fas fa-box"></i> تغليف (تسجيل يدوي)</h2>
+            <form onsubmit="submitPackaging(event)">
+                <div class="form-group"><label>رقم الحمصة PD</label><input id="packPD" required></div>
+                <div class="form-group"><label>اسم البن</label><input id="packCoffeeName" required></div>
+                <div class="form-group"><label>تاريخ الحمصة</label><input type="date" id="packRoastDate" required></div>
+                <div class="form-group"><label>تقييم الحمصة (50-100)</label><select id="packEvalSelect">${[50,55,60,65,70,75,80,85,90,95,100].map(s=>`<option>${s}</option>`).join('')}</select></div>
+                <div class="form-group"><label>صنف التغليف</label><select id="packType"><option>يوزد</option><option>1kg</option><option>250g</option></select></div>
+                <div class="form-group"><label>تاريخ التغليف</label><input type="date" id="packDate" required></div>
+                <div class="form-group"><label>جهزت الستيكر؟</label><select id="packStickerReady"><option>نعم</option><option>لا</option></select></div>
+                <div class="form-group"><label>ملاحظات</label><textarea id="packNotes"></textarea></div>
+                <button class="btn">تسجيل التغليف</button>
+            </form>
+            <hr><h3>تقرير تغليفاتي</h3><div class="filter-row"><div class="form-group"><label>من</label><input type="date" id="packRepFrom"></div><div class="form-group"><label>إلى</label><input type="date" id="packRepTo"></div><button class="btn" onclick="refreshPackagingReport()">عرض</button></div>
+            <div id="packReportTable"></div>
+            <hr><h3>تقرير الستيكرات</h3><div class="filter-row"><div class="form-group"><label>من</label><input type="date" id="stickerRepFrom"></div><div class="form-group"><label>إلى</label><input type="date" id="stickerRepTo"></div><button class="btn" onclick="refreshStickersReportForPackager()">عرض</button></div>
+            <div id="stickerReportForPackager"></div></div>`;
+        const today=new Date().toISOString().split('T')[0]; document.getElementById('packRoastDate').value=today; document.getElementById('packDate').value=today; document.getElementById('packRepFrom').value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().split('T')[0]; document.getElementById('packRepTo').value=today; document.getElementById('stickerRepFrom').value=today; document.getElementById('stickerRepTo').value=today;
+    }
+    function submitPackaging(e) {
+        e.preventDefault();
+        const db=getDB();
+        const packData = {
+            id: 'pack_' + Date.now(),
+            pd: document.getElementById('packPD').value,
+            coffeeName: document.getElementById('packCoffeeName').value,
+            roastDate: document.getElementById('packRoastDate').value,
+            evaluation: +document.getElementById('packEvalSelect').value,
+            packType: document.getElementById('packType').value,
+            packDate: document.getElementById('packDate').value,
+            stickerReady: document.getElementById('packStickerReady').value,
+            notes: document.getElementById('packNotes').value,
+            user: currentUser.shortName
+        };
+        db.packaging.push(packData);
+        // تحديث الحمصة إذا كانت موجودة (اختياري)
+        let roast = db.roasts.find(r => r.pd === packData.pd);
+        if (roast) {
+            roast.evaluation = packData.evaluation;
+            roast.packaged = true;
+        }
+        saveDB(db);
+        alert('تم تسجيل التغليف');
+        e.target.reset();
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('packRoastDate').value = today;
+        document.getElementById('packDate').value = today;
+        refreshPackagingReport();
+    }
+    function refreshPackagingReport() {
+        const from = document.getElementById('packRepFrom').value;
+        const to = document.getElementById('packRepTo').value;
+        const db = getDB();
+        const packs = db.packaging.filter(p => p.user === currentUser.shortName && p.packDate >= from && p.packDate <= to);
+        let html = '<table><tr><th>تاريخ التغليف</th><th>PD</th><th>اسم البن</th><th>نوع</th><th>ستيكر</th><th>تقييم</th><th>ملاحظات</th><th></th></tr>';
+        packs.forEach(p => html += `<tr><td>${p.packDate}</td><td>${p.pd}</td><td>${p.coffeeName}</td><td>${p.packType}</td><td>${p.stickerReady}</td><td>${p.evaluation}</td><td>${p.notes||''}</td><td><i class="fas fa-trash delete-btn" onclick="deletePackaging('${p.id}')"></i></td></tr>`);
+        html += '</table>';
+        document.getElementById('packReportTable').innerHTML = html || '<p>لا توجد عمليات تغليف في هذه الفترة</p>';
+    }
+    function deletePackaging(id) { if(!confirm('حذف عملية التغليف؟')) return; const db=getDB(); db.packaging=db.packaging.filter(p=>p.id!==id); saveDB(db); refreshPackagingReport(); }
+    function refreshStickersReportForPackager() {
+        const from = document.getElementById('stickerRepFrom').value;
+        const to = document.getElementById('stickerRepTo').value;
+        const db = getDB();
+        const sticks = db.stickers.filter(s => s.user === currentUser.shortName && s.date >= from && s.date <= to);
+        let html = '<table><tr><th>تاريخ التجهيز</th><th>نوع</th><th>محصول</th><th>عدد</th><th>أظرف</th><th></th></tr>';
+        sticks.forEach(s => html += `<tr><td>${s.date}</td><td>${s.type}</td><td>${s.crop}</td><td>${s.batchCount}</td><td>${s.envelopeCount}</td><td><i class="fas fa-trash delete-btn" onclick="deleteSticker('${s.id}')"></i></td></tr>`);
+        html += '</table>';
+        document.getElementById('stickerReportForPackager').innerHTML = html || '<p>لا توجد ستيكرات في هذه الفترة</p>';
+    }
+
+    function loadStickersPage() {
+        document.getElementById('pageStickers').innerHTML=`<div class="card"><h2 class="card-title"><i class="fas fa-tag"></i> تجهيز ستيكرات</h2>
+            <form onsubmit="submitSticker(event)"><div class="form-group"><label>النوع</label><select id="stickerType"><option>ستكر ربع</option><option>ستكر كيلو</option><option>ستكر اظرف</option></select></div>
+            <div class="form-group"><label>اسم المحصول</label><input id="stickerCrop" required></div>
+            <div class="form-group"><label>عدد الحمصات</label><input type="number" id="stickerBatchCount" min="1" value="1"></div>
+            <div class="form-group"><label>عدد الأظرف</label><input type="number" id="stickerEnvCount" min="0" value="0"></div>
+            <div class="form-group"><label>عن احتياج؟</label><select id="stickerNeeded"><option>نعم</option><option>لا</option></select></div>
+            <div class="form-group"><label>تاريخ التجهيز</label><input type="date" id="stickerDate" required></div>
+            <div class="form-group"><label>ملاحظات</label><textarea id="stickerNotes"></textarea></div>
+            <button class="btn">تسجيل</button></form>
+            <hr><h3>سجل الستيكرات</h3><div class="filter-row"><div class="form-group"><label>من</label><input type="date" id="stickRepFrom"></div><div class="form-group"><label>إلى</label><input type="date" id="stickRepTo"></div><button class="btn" onclick="refreshStickerLog()">عرض</button></div>
+            <div id="stickerLogTable"></div></div>`;
+        const today=new Date().toISOString().split('T')[0]; document.getElementById('stickerDate').value=today; document.getElementById('stickRepFrom').value=today; document.getElementById('stickRepTo').value=today;
+        refreshStickerLog();
+    }
+    function submitSticker(e) { e.preventDefault(); const db=getDB(); db.stickers.push({id:'stk_'+Date.now(), type:document.getElementById('stickerType').value, crop:document.getElementById('stickerCrop').value, batchCount:+document.getElementById('stickerBatchCount').value, envelopeCount:+document.getElementById('stickerEnvCount').value, needed:document.getElementById('stickerNeeded').value, date:document.getElementById('stickerDate').value, notes:document.getElementById('stickerNotes').value, user:currentUser.shortName}); saveDB(db); alert('تم'); e.target.reset(); refreshStickerLog(); }
+    function refreshStickerLog() { const from=document.getElementById('stickRepFrom')?.value||''; const to=document.getElementById('stickRepTo')?.value||''; const db=getDB(); const sticks=db.stickers.filter(s=>s.user===currentUser.shortName && s.date>=from && s.date<=to); let html='<table><tr><th>تاريخ</th><th>نوع</th><th>محصول</th><th>عدد</th><th>أظرف</th><th>ملاحظات</th><th></th></tr>'; sticks.forEach(s=>html+=`<tr><td>${s.date}</td><td>${s.type}</td><td>${s.crop}</td><td>${s.batchCount}</td><td>${s.envelopeCount}</td><td>${s.notes||''}</td><td><i class="fas fa-trash delete-btn" onclick="deleteSticker('${s.id}')"></i></td></tr>`); html+='</table>'; document.getElementById('stickerLogTable').innerHTML=html; }
+    function deleteSticker(id) { if(!confirm('حذف الستيكر؟')) return; const db=getDB(); db.stickers=db.stickers.filter(s=>s.id!==id); saveDB(db); refreshStickerLog(); if(currentUser.role==='packager') refreshStickersReportForPackager(); }
+
+    function loadSupplyPage() {
+        document.getElementById('pageSupply').innerHTML=`<div class="card"><h2 class="card-title"><i class="fas fa-store"></i> توريد للفروع</h2>
+            <form onsubmit="submitSupply(event)"><div class="form-group"><label>الفرع</label><input id="supplyBranch" required></div>
+            <div class="form-group"><label>عدد الكراتين</label><input type="number" id="supplyCartons" required></div>
+            <div class="form-group"><label>تاريخ التجهيز</label><input type="date" id="supplyDate" required></div>
+            <div class="form-group"><label>ملاحظات</label><textarea id="supplyNotes"></textarea></div>
+            <button class="btn">تسجيل</button></form>
+            <hr><h3>تقرير توريداتي</h3><div class="filter-row"><div class="form-group"><label>من</label><input type="date" id="supRepFrom"></div><div class="form-group"><label>إلى</label><input type="date" id="supRepTo"></div><button class="btn" onclick="refreshSupplyLog()">عرض</button></div>
+            <div id="supplyLogTable"></div></div>`;
+        const today=new Date().toISOString().split('T')[0]; document.getElementById('supplyDate').value=today; document.getElementById('supRepFrom').value=today; document.getElementById('supRepTo').value=today;
+        refreshSupplyLog();
+    }
+    function submitSupply(e) { e.preventDefault(); const db=getDB(); db.supply.push({id:'sup_'+Date.now(), branch:document.getElementById('supplyBranch').value, cartons:+document.getElementById('supplyCartons').value, date:document.getElementById('supplyDate').value, notes:document.getElementById('supplyNotes').value, user:currentUser.shortName}); saveDB(db); alert('تم'); e.target.reset(); refreshSupplyLog(); }
+    function refreshSupplyLog() { const from=document.getElementById('supRepFrom')?.value||''; const to=document.getElementById('supRepTo')?.value||''; const db=getDB(); const supplies=db.supply.filter(s=>s.user===currentUser.shortName && s.date>=from && s.date<=to); let html='<table><tr><th>تاريخ</th><th>الفرع</th><th>كراتين</th><th>ملاحظات</th><th></th></tr>'; supplies.forEach(s=>html+=`<tr><td>${s.date}</td><td>${s.branch}</td><td>${s.cartons}</td><td>${s.notes||''}</td><td><i class="fas fa-trash delete-btn" onclick="deleteSupply('${s.id}')"></i></td></tr>`); html+='</table>'; document.getElementById('supplyLogTable').innerHTML=html; }
+    function deleteSupply(id) { if(!confirm('حذف التوريد؟')) return; const db=getDB(); db.supply=db.supply.filter(s=>s.id!==id); saveDB(db); refreshSupplyLog(); }
+
+    function loadBatchesPage() {
+        document.getElementById('pageBatches').innerHTML=`<div class="card"><h2 class="card-title"><i class="fas fa-layer-group"></i> الباشات المتاحة</h2>
+            <div class="filter-row"><div class="form-group"><label>من</label><input type="date" id="batchFrom"></div><div class="form-group"><label>إلى</label><input type="date" id="batchTo"></div><button class="btn" onclick="refreshBatches()">عرض</button></div>
+            <div id="batchesTable"></div></div>`;
+        const today=new Date().toISOString().split('T')[0]; document.getElementById('batchFrom').value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().split('T')[0]; document.getElementById('batchTo').value=today;
+    }
+    function refreshBatches() {
+        const from=document.getElementById('batchFrom').value, to=document.getElementById('batchTo').value; const db=getDB();
+        let batches=db.roasts.filter(r=>!r.packaged && r.date>=from && r.date<=to);
+        const groups={}; batches.forEach(b=>{ if(!groups[b.pd]) groups[b.pd]=[]; groups[b.pd].push(b); });
+        let html='<table><tr><th>PD</th><th>اسم</th><th>تاريخ</th><th>تقييم</th><th>إجراء</th></tr>';
+        for(let pd in groups){
+            const group=groups[pd];
+            group.forEach(b=>{
+                let cls=b.evaluation?(b.evaluation>=75?'bg-green':(b.evaluation===70?'bg-yellow':'bg-red')):'';
+                html+=`<tr class="${cls}"><td>${b.pd}</td><td>${b.name}</td><td>${b.date}</td><td>${b.evaluation||'—'}</td>
+                    <td><i class="fas fa-trash delete-btn" onclick="deleteBatch('${b.id}')"></i></td></tr>`;
+            });
+        }
+        html+='</table>'; document.getElementById('batchesTable').innerHTML=html;
+    }
+    function deleteBatch(id) {
+        const db=getDB(); const batch=db.roasts.find(r=>r.id===id); if(!batch) return;
+        const samePD=db.roasts.filter(r=>r.pd===batch.pd && !r.packaged);
+        if(samePD.length>1){
+            const unevaluated=samePD.filter(r=>!r.evaluation);
+            if(batch.evaluation && unevaluated.length>0){
+                db.roasts=db.roasts.filter(r=>!unevaluated.includes(r));
+                saveDB(db); refreshBatches(); return;
+            } else if(!batch.evaluation){
+                db.roasts=db.roasts.filter(r=>r.id!==id);
+                saveDB(db); refreshBatches(); return;
+            } else {
+                if(confirm('يوجد أكثر من حمصة مقيمة بنفس الرقم. احذف هذه؟')){ db.roasts=db.roasts.filter(r=>r.id!==id); saveDB(db); refreshBatches(); }
+                return;
+            }
+        }
+        db.roasts=db.roasts.filter(r=>r.id!==id); saveDB(db); refreshBatches();
+    }
+
+    function loadProfilePage() {
+        document.getElementById('pageProfile').innerHTML=`<div class="card"><h2 class="card-title"><i class="fas fa-user-edit"></i> ملفي الشخصي</h2>
+            <form onsubmit="updateProfile(event)"><div class="form-group"><label>الاسم</label><input id="profFullName" required></div>
+            <div class="form-group"><label>الهاتف</label><input id="profPhone" required></div>
+            <div class="form-group"><label>الاختصار</label><input id="profShortName" required></div>
+            <div class="form-group"><label>كلمة مرور جديدة</label><input type="password" id="profNewPass"></div>
+            <div class="form-group"><label>تأكيد</label><input type="password" id="profConfirmPass"></div>
+            <button class="btn">حفظ</button></form></div>`;
+    }
+    function loadProfileData() {
+        document.getElementById('profFullName').value=currentUser.fullName; document.getElementById('profPhone').value=currentUser.phone; document.getElementById('profShortName').value=currentUser.shortName;
+    }
+    function updateProfile(e) { e.preventDefault(); const db=getDB(); const user=db.users.find(u=>u.email===currentUser.email); user.fullName=document.getElementById('profFullName').value; user.phone=document.getElementById('profPhone').value; user.shortName=document.getElementById('profShortName').value; const np=document.getElementById('profNewPass').value, cp=document.getElementById('profConfirmPass').value; if(np) { if(np!==cp) { alert('كلمة المرور غير متطابقة'); return; } if(np.length>=8) user.password=np; else { alert('8 أحرف على الأقل'); return; } } saveDB(db); currentUser.fullName=user.fullName; currentUser.phone=user.phone; currentUser.shortName=user.shortName; localStorage.setItem('umq_session',JSON.stringify(currentUser)); alert('تم التحديث'); showMainInterface(); }
+
+    // ======================== صفحة المدير (سجلات تعمل بالكامل) ========================
+    function loadManagerPageContent() {
+        document.getElementById('pageManager').innerHTML = `
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-users-cog"></i> لوحة الإدارة</h2>
+                <div class="manager-tabs">
+                    <div class="manager-tab active" onclick="showManagerPanel('users')">المستخدمين</div>
+                    <div class="manager-tab" onclick="showManagerPanel('phones')">أرقام الموظفين</div>
+                    <div class="manager-tab" onclick="showManagerPanel('logs')">سجلات العمليات</div>
+                    <div class="manager-tab" onclick="showManagerPanel('account')">معلومات الحساب</div>
+                    <div class="manager-tab" onclick="showManagerPanel('notes')">ملاحظات الموظفين</div>
+                </div>
+                <div id="panelUsers"><h3>طلبات معلقة</h3><div id="pendingList"></div><h3>جميع المستخدمين</h3><div id="allUsersList"></div></div>
+                <div id="panelPhones" style="display:none;"><h3>أرقام هواتف الموظفين</h3><div id="phonesList"></div></div>
+                <div id="panelLogs" style="display:none;">
+                    <div class="manager-tabs">
+                        <div class="manager-tab active" onclick="showLogType('roast')">سجل الحمص</div>
+                        <div class="manager-tab" onclick="showLogType('evaluation')">سجل التقييم</div>
+                        <div class="manager-tab" onclick="showLogType('packaging')">سجل التغليف</div>
+                        <div class="manager-tab" onclick="showLogType('stickers')">سجل الستيكرات</div>
+                        <div class="manager-tab" onclick="showLogType('supply')">سجل التوريد</div>
+                    </div>
+                    <div id="logRoast"><div class="filter-row"><div class="form-group"><label>من</label><input type="date" id="logRoastFrom"></div><div class="form-group"><label>إلى</label><input type="date" id="logRoastTo"></div><button class="btn" onclick="loadLog('roast')">عرض</button></div><div id="logRoastTable"></div></div>
+                    <div id="logEvaluation" style="display:none;"><div class="filter-row"><div class="form-group"><label>من</label><input type="date" id="logEvalFrom"></div><div class="form-group"><label>إلى</label><input type="date" id="logEvalTo"></div><button class="btn" onclick="loadLog('evaluation')">عرض</button></div><div id="logEvalTable"></div></div>
+                    <div id="logPackaging" style="display:none;"><div class="filter-row"><div class="form-group"><label>من</label><input type="date" id="logPackFrom"></div><div class="form-group"><label>إلى</label><input type="date" id="logPackTo"></div><button class="btn" onclick="loadLog('packaging')">عرض</button></div><div id="logPackTable"></div></div>
+                    <div id="logStickers" style="display:none;"><div class="filter-row"><div class="form-group"><label>من</label><input type="date" id="logStickerFrom"></div><div class="form-group"><label>إلى</label><input type="date" id="logStickerTo"></div><button class="btn" onclick="loadLog('stickers')">عرض</button></div><div id="logStickerTable"></div></div>
+                    <div id="logSupply" style="display:none;"><div class="filter-row"><div class="form-group"><label>من</label><input type="date" id="logSupplyFrom"></div><div class="form-group"><label>إلى</label><input type="date" id="logSupplyTo"></div><button class="btn" onclick="loadLog('supply')">عرض</button></div><div id="logSupplyTable"></div></div>
+                </div>
+                <div id="panelAccount" style="display:none;"><h3>معلومات حساب المدير</h3><form onsubmit="updateManagerAccount(event)"><div class="form-group"><label>البريد</label><input id="mgrEmail" type="email"></div><div class="form-group"><label>الهاتف</label><input id="mgrPhone"></div><div class="form-group"><label>كلمة مرور جديدة</label><input type="password" id="mgrNewPass"></div><div class="form-group"><label>تأكيد</label><input type="password" id="mgrConfirmPass"></div><button class="btn">تحديث</button></form></div>
+                <div id="panelNotes" style="display:none;"><h3>ملاحظات الموظفين</h3><div class="filter-row"><div class="form-group"><label>من</label><input type="date" id="notesFrom"></div><div class="form-group"><label>إلى</label><input type="date" id="notesTo"></div><button class="btn" onclick="loadNotesList()">عرض</button></div><div id="notesList"></div></div>
+            </div>`;
+        const today=new Date().toISOString().split('T')[0];
+        ['Roast','Eval','Pack','Sticker','Supply'].forEach(t=>{ document.getElementById(`log${t}From`).value=today; document.getElementById(`log${t}To`).value=today; });
+        document.getElementById('notesFrom').value=today; document.getElementById('notesTo').value=today;
+        refreshManagerData();
+    }
+    function showManagerPanel(panel) {
+        document.getElementById('panelUsers').style.display = panel==='users'?'block':'none';
+        document.getElementById('panelPhones').style.display = panel==='phones'?'block':'none';
+        document.getElementById('panelLogs').style.display = panel==='logs'?'block':'none';
+        document.getElementById('panelAccount').style.display = panel==='account'?'block':'none';
+        document.getElementById('panelNotes').style.display = panel==='notes'?'block':'none';
+        if(panel==='phones') loadPhonesList();
+        if(panel==='account') loadManagerAccountData();
+        if(panel==='logs') loadLog('roast');
+    }
+    function showLogType(type) {
+        document.getElementById('logRoast').style.display = type==='roast'?'block':'none';
+        document.getElementById('logEvaluation').style.display = type==='evaluation'?'block':'none';
+        document.getElementById('logPackaging').style.display = type==='packaging'?'block':'none';
+        document.getElementById('logStickers').style.display = type==='stickers'?'block':'none';
+        document.getElementById('logSupply').style.display = type==='supply'?'block':'none';
+        // تحميل السجل عند تغيير التبويب
+        loadLog(type);
+    }
+    function refreshManagerData() {
+        const db=getDB(); const pending=db.users.filter(u=>!u.approved); document.getElementById('pendingList').innerHTML=pending.map(u=>`<div>${u.fullName} (${u.email}) دور:${u.role} <button onclick="approveUser('${u.email}')">موافقة</button></div>`).join('')||'<p>لا يوجد</p>';
+        const nonManagers=db.users.filter(u=>u.role!=='manager'); let aHtml='<table><tr><th>بريد</th><th>اسم</th><th>دور</th><th>هاتف</th></tr>'; nonManagers.forEach(u=>aHtml+=`<tr><td>${u.email}</td><td>${u.fullName}</td><td>${u.role}</td><td>${u.phone}</td></tr>`); document.getElementById('allUsersList').innerHTML=aHtml;
+    }
+    function approveUser(email) { const db=getDB(); const u=db.users.find(u=>u.email===email); if(u) { u.approved=true; saveDB(db); refreshManagerData(); } }
+    function loadPhonesList() { const db=getDB(); const nonManagers=db.users.filter(u=>u.role!=='manager'); let html='<table><tr><th>الاسم</th><th>الدور</th><th>الهاتف</th></tr>'; nonManagers.forEach(u=>html+=`<tr><td>${u.fullName}</td><td>${u.role}</td><td>${u.phone}</td></tr>`); html+='</table>'; document.getElementById('phonesList').innerHTML=html; }
+    function loadManagerAccountData() { const db=getDB(); const mgr=db.users.find(u=>u.role==='manager'); if(mgr) { document.getElementById('mgrEmail').value=mgr.email; document.getElementById('mgrPhone').value=mgr.phone; } }
+    function updateManagerAccount(e) { e.preventDefault(); const db=getDB(); const mgr=db.users.find(u=>u.role==='manager'); mgr.email=document.getElementById('mgrEmail').value; mgr.phone=document.getElementById('mgrPhone').value; const np=document.getElementById('mgrNewPass').value, cp=document.getElementById('mgrConfirmPass').value; if(np) { if(np!==cp) { alert('كلمة المرور غير متطابقة'); return; } if(np.length>=8) mgr.password=np; } saveDB(db); alert('تم تحديث الحساب'); }
+    
+    function loadLog(type) {
+        const fromElem = document.getElementById(`log${type.charAt(0).toUpperCase()+type.slice(1)}From`);
+        const toElem = document.getElementById(`log${type.charAt(0).toUpperCase()+type.slice(1)}To`);
+        if (!fromElem || !toElem) return;
+        const from = fromElem.value;
+        const to = toElem.value;
+        const db = getDB();
+        let data = [], html = '';
+        const excludeManager = (user) => user !== 'PC';
+        
+        if (type === 'roast') {
+            data = db.roasts.filter(r => excludeManager(r.user) && r.date >= from && r.date <= to);
+            html = '<table><tr><th>تاريخ الحمص</th><th>المستخدم</th><th>رقم PD</th><th>اسم البن</th><th>التقييم</th></tr>';
+            data.forEach(r => html += `<tr><td>${r.date}</td><td>${r.user}</td><td>${r.pd}</td><td>${r.name}</td><td>${r.evaluation||'—'}</td></tr>`);
+        } else if (type === 'evaluation') {
+            data = db.roasts.filter(r => r.evaluatedBy && excludeManager(r.evaluatedBy) && r.evalDate >= from && r.evalDate <= to);
+            html = '<table><tr><th>تاريخ التقييم</th><th>المقيم</th><th>رقم PD</th><th>التقييم</th></tr>';
+            data.forEach(r => html += `<tr><td>${r.evalDate}</td><td>${r.evaluatedBy}</td><td>${r.pd}</td><td>${r.evaluation}</td></tr>`);
+        } else if (type === 'packaging') {
+            data = db.packaging.filter(p => excludeManager(p.user) && p.packDate >= from && p.packDate <= to);
+            html = '<table><tr><th>تاريخ التغليف</th><th>المستخدم</th><th>رقم PD</th><th>نوع التغليف</th><th>الستيكر</th></tr>';
+            data.forEach(p => html += `<tr><td>${p.packDate}</td><td>${p.user}</td><td>${p.pd}</td><td>${p.packType}</td><td>${p.stickerReady}</td></tr>`);
+        } else if (type === 'stickers') {
+            data = db.stickers.filter(s => excludeManager(s.user) && s.date >= from && s.date <= to);
+            html = '<table><tr><th>تاريخ التجهيز</th><th>المستخدم</th><th>النوع</th><th>المحصول</th><th>العدد</th></tr>';
+            data.forEach(s => html += `<tr><td>${s.date}</td><td>${s.user}</td><td>${s.type}</td><td>${s.crop}</td><td>${s.batchCount}</td></tr>`);
+        } else if (type === 'supply') {
+            data = db.supply.filter(s => excludeManager(s.user) && s.date >= from && s.date <= to);
+            html = '<table><tr><th>تاريخ التجهيز</th><th>المستخدم</th><th>الفرع</th><th>عدد الكراتين</th></tr>';
+            data.forEach(s => html += `<tr><td>${s.date}</td><td>${s.user}</td><td>${s.branch}</td><td>${s.cartons}</td></tr>`);
+        }
+        html += '</table>';
+        const tableContainer = document.getElementById(`log${type.charAt(0).toUpperCase()+type.slice(1)}Table`);
+        if (tableContainer) tableContainer.innerHTML = html || '<p>لا توجد بيانات في هذه الفترة</p>';
+    }
+
+    function loadNotesList() {
+        const from=document.getElementById('notesFrom')?.value||''; const to=document.getElementById('notesTo')?.value||'';
+        const db=getDB(); let notes=[];
+        db.receives.filter(r=>r.notes).forEach(r=>notes.push({date:r.date, user:r.user, type:'استقبال', note:r.notes}));
+        db.roasts.filter(r=>r.notes).forEach(r=>notes.push({date:r.date, user:r.user, type:'حمص', note:r.notes}));
+        db.roasts.filter(r=>r.evalNotes).forEach(r=>notes.push({date:r.evalDate, user:r.evaluatedBy, type:'تقييم', note:r.evalNotes}));
+        db.packaging.filter(p=>p.notes).forEach(p=>notes.push({date:p.packDate, user:p.user, type:'تغليف', note:p.notes}));
+        db.stickers.filter(s=>s.notes).forEach(s=>notes.push({date:s.date, user:s.user, type:'ستيكرات', note:s.notes}));
+        db.supply.filter(s=>s.notes).forEach(s=>notes.push({date:s.date, user:s.user, type:'توريد', note:s.notes}));
+        notes=notes.filter(n=>n.user!=='PC' && n.date>=from && n.date<=to);
+        notes.sort((a,b)=>b.date.localeCompare(a.date));
+        let html='<table><tr><th>تاريخ</th><th>مستخدم</th><th>نوع</th><th>ملاحظة</th></tr>';
+        notes.forEach(n=>html+=`<tr><td>${n.date}</td><td>${n.user}</td><td>${n.type}</td><td>${n.note}</td></tr>`);
+        html+='</table>'; document.getElementById('notesList').innerHTML=html||'<p>لا توجد ملاحظات</p>';
+    }
+
+    // تعريض الدوال
+    window.showManagerPanel = showManagerPanel;
+    window.showLogType = showLogType;
+    window.loadLog = loadLog;
+    window.approveUser = approveUser;
+    window.loadNotesList = loadNotesList;
+    window.deleteReceive = deleteReceive; window.deleteRoast = deleteRoast; window.deleteEvaluation = deleteEvaluation;
+    window.deletePackaging = deletePackaging; window.deleteSticker = deleteSticker; window.deleteSupply = deleteSupply; window.deleteBatch = deleteBatch;
+    window.refreshRoastReport = refreshRoastReport; window.refreshEvaluationReport = refreshEvaluationReport;
+    window.refreshPackagingReport = refreshPackagingReport; window.refreshStickersReportForPackager = refreshStickersReportForPackager;
+    window.refreshStickerLog = refreshStickerLog; window.refreshSupplyLog = refreshSupplyLog; window.refreshBatches = refreshBatches;
+    window.onload = checkSession;
+</script>
+</body>
+</html>
